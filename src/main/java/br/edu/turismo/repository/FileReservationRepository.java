@@ -3,7 +3,6 @@ package br.edu.turismo.repository;
 import br.edu.turismo.model.Reservation;
 import br.edu.turismo.model.Reservation.PackageType;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -71,16 +70,17 @@ public final class FileReservationRepository implements ReservationRepository {
     }
 
     private Reservation read(Path file) throws IOException {
+        List<String> lines = PropertyFiles.readLines(file);
         Properties properties = new Properties();
-        try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { properties.load(reader); }
-        String id = value(properties, "id", "Id da Reserva: ");
-        String userId = value(properties, "userId", "Id do Usuario: ");
-        String name = value(properties, "name", "Nome: ");
-        String contact = value(properties, "contact", "Contato: ");
-        String adults = value(properties, "adults", "Quantidade de Adultos: ");
-        String children = value(properties, "children", "Quantidade de Crianças: ");
-        String packageCode = value(properties, "package", "Pacote escolhido: ");
-        String confirmed = value(properties, "confirmed", "Confirmada: ");
+        try (var reader = new java.io.StringReader(String.join("\n", lines))) { properties.load(reader); }
+        String id = value(properties, lines, "id", "Id da Reserva: ");
+        String userId = value(properties, lines, "userId", "Id do Usuario: ");
+        String name = value(properties, lines, "name", "Nome: ");
+        String contact = value(properties, lines, "contact", "Contato: ");
+        String adults = value(properties, lines, "adults", "Quantidade de Adultos: ");
+        String children = value(properties, lines, "children", "Quantidade de Crianças: ");
+        String packageCode = value(properties, lines, "package", "Pacote escolhido: ");
+        String confirmed = value(properties, lines, "confirmed", "Confirmada: ");
         if (id == null) id = reservationIdFromFilename(file);
         if (id == null || userId == null || name == null || contact == null || adults == null
                 || children == null || packageCode == null) throw new IOException("Campos ausentes.");
@@ -91,14 +91,14 @@ public final class FileReservationRepository implements ReservationRepository {
                 "Sim".equalsIgnoreCase(confirmed) || "true".equalsIgnoreCase(confirmed));
     }
 
-    private static String value(Properties properties, String key, String legacyPrefix) {
+    private static String value(Properties properties, List<String> lines, String key, String legacyPrefix) {
         String value = properties.getProperty(key);
         if (value != null) return value;
-        String legacyKey = legacyPrefix.substring(0, legacyPrefix.length() - 2);
-        value = properties.getProperty(legacyKey);
-        if (value != null) return value;
-        return properties.stringPropertyNames().stream().filter(name -> name.startsWith(legacyPrefix))
-                .map(name -> name.substring(legacyPrefix.length())).findFirst().orElse(null);
+        for (String line : lines) {
+            String field = line.strip();
+            if (field.startsWith(legacyPrefix)) return field.substring(legacyPrefix.length()).strip();
+        }
+        return null;
     }
 
     private static String reservationIdFromFilename(Path file) {
