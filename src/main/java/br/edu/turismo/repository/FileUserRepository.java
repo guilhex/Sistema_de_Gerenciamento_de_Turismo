@@ -2,7 +2,6 @@ package br.edu.turismo.repository;
 
 import br.edu.turismo.model.User;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -61,26 +60,26 @@ public final class FileUserRepository implements UserRepository {
     }
 
     private User read(Path file) throws IOException {
+        List<String> lines = PropertyFiles.readLines(file);
         Properties properties = new Properties();
-        try (var reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        try (var reader = new java.io.StringReader(String.join("\n", lines))) {
             properties.load(reader);
         }
-        String id = value(properties, "id", "Id do Usuario: ");
-        String email = value(properties, "email", "Email do Usuario: ");
-        String password = value(properties, "password", "Senha do Usuario: ");
+        String id = value(properties, lines, "id", "Id do Usuario: ");
+        String email = value(properties, lines, "email", "Email do Usuario: ");
+        String password = value(properties, lines, "password", "Senha do Usuario: ");
         if (id == null || email == null || password == null) throw new IOException("Campos ausentes.");
         return new User(Integer.parseInt(id), email.trim(), password);
     }
 
-    private static String value(Properties properties, String key, String legacyPrefix) {
+    private static String value(Properties properties, List<String> lines, String key, String legacyPrefix) {
         String value = properties.getProperty(key);
         if (value != null) return value;
-        String legacyKey = legacyPrefix.substring(0, legacyPrefix.length() - 2);
-        value = properties.getProperty(legacyKey);
-        if (value != null) return value;
-        return properties.stringPropertyNames().stream()
-                .filter(name -> name.startsWith(legacyPrefix))
-                .map(name -> name.substring(legacyPrefix.length())).findFirst().orElse(null);
+        for (String line : lines) {
+            String field = line.strip();
+            if (field.startsWith(legacyPrefix)) return field.substring(legacyPrefix.length()).strip();
+        }
+        return null;
     }
 
     private void save(User user) throws IOException {
