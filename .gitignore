@@ -12,6 +12,25 @@ target/
 id.txt
 idR.txt
 clientes/
+data/
+dados/
+database/
+*.db
+*.db-*
+*.mv.db
+*.trace.db
+*.lock.db
+*.temp.db
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
 
 # IDEs and editors
 .idea/

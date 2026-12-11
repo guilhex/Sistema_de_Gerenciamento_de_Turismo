@@ -1,103 +1,90 @@
-# Sistema de Gerenciamento de Turismo — Cavernas do Peruaçu
+<div align="center">
 
-Aplicação de console em Java para cadastro de usuários, autenticação, criação/consulta/cancelamento/confirmação de reservas e exibição de informações do Parque Nacional Cavernas do Peruaçu.
+# 🧭 Sistema de Gerenciamento de Turismo
 
-## Sobre o sistema
+Aplicação de console em Java para cadastro de usuários e gerenciamento de reservas do Parque Nacional Cavernas do Peruaçu.
 
-O sistema é totalmente baseado em terminal (CLI) e persiste dados em arquivos `.txt` no próprio diretório do projeto.
+![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)
+![H2](https://img.shields.io/badge/Banco-H2-1E88E5)
+![JUnit](https://img.shields.io/badge/Testes-JUnit%205-25A162?logo=junit5&logoColor=white)
 
-Principais entidades presentes no código:
-- `Clientes`: dados de usuário (id, e-mail, senha)
-- `Reserva`: dados de reserva (id do usuário, id da reserva, contato, quantidade de visitantes, pacote, confirmação)
-- `Administrador`: senha fixa para acesso administrativo
+</div>
 
-## Sobre o Parque Nacional Cavernas do Peruaçu
+## ✨ Recursos
 
-O próprio sistema exibe um texto informativo sobre o parque, incluindo:
-- criação em 21/09/1999
-- objetivo de conservação geológica e arqueológica
-- referência ao ICMBio na administração
-- endereço e telefone apresentados no menu de informações
+- Cadastro de usuários com validação de e-mail e senha.
+- Login com senhas protegidas por PBKDF2.
+- Criação, consulta e cancelamento de reservas pelo usuário.
+- Criação e confirmação de reservas e consulta geral pela administração.
+- Validação da quantidade de visitantes e do pacote escolhido.
+- Consulta de informações e contatos do parque.
+- Importação dos cadastros e reservas do formato de arquivos da versão anterior.
 
-## Funcionalidades identificadas no código
+## 🗄️ Banco de dados e segurança
 
-### Área de usuário
-- Cadastro de usuário
-- Validação de e-mail já cadastrado
-- Login com e-mail e senha
-- Visualização de informações do parque
-- Criação de reserva
-- Consulta de reservas por usuário
-- Cancelamento de reserva
+O sistema usa H2 em modo embutido. Os dados ficam no arquivo `data/turismo.mv.db`; não é necessário instalar ou iniciar um servidor de banco de dados. Usuários e reservas ficam em tabelas relacionadas, com IDs gerados pelo banco e e-mail único.
 
-### Área administrativa
-- Acesso por senha
-- Criação de reserva para um usuário
-- Listagem de reservas por ID de usuário
-- Confirmação de reserva
+Na primeira execução, se os diretórios legados `clientes/cadastro/` e `clientes/reservas/` existirem, o sistema importa seus registros e preserva os IDs. As senhas antigas em texto puro são atualizadas para PBKDF2 depois do primeiro login bem-sucedido.
 
-## Tecnologias
+A senha fixa do administrador foi removida. Configure a variável de ambiente `TURISMO_ADMIN_PASSWORD` para habilitar o acesso administrativo. Sem ela, essa área permanece desativada.
 
-- Java (aplicação sem framework)
-- API padrão de arquivos (`java.io`, `java.nio.file`)
-- Execução via linha de comando
+Os bancos locais, dados legados, arquivos `.env` e chaves/certificados estão excluídos do Git pelo `.gitignore`. Não coloque senhas reais ou dados pessoais no código, no README ou em arquivos versionados.
 
-## Pré-requisitos
+PowerShell:
 
-- JDK instalado (recomendado Java 8+)
-- Terminal com suporte a execução de comandos Java (`javac` e `java`)
-
-## Estrutura do projeto
-
-```text
-.
-├── src/
-│   ├── Administrador.java
-│   ├── Clientes.java
-│   ├── Projeto_Guia_Turistico.java
-│   └── Reserva.java
-├── LICENSE
-└── README.md
+```powershell
+$env:TURISMO_ADMIN_PASSWORD = "defina-uma-senha-forte"
 ```
 
-Arquivos e diretórios de dados são criados em tempo de execução:
-- `id.txt`
-- `idR.txt`
-- `clientes/cadastro/`
-- `clientes/reservas/`
-
-## Instalação, compilação e execução
-
-No diretório raiz do repositório:
+Linux/macOS:
 
 ```bash
-mkdir -p out
-javac -d out src/*.java
-java -cp out Projeto_Guia_Turistico
+export TURISMO_ADMIN_PASSWORD='defina-uma-senha-forte'
 ```
 
-## Exemplo rápido de uso
+## 🧱 Organização
 
-1. Executar a aplicação.
-2. Menu principal:
-   - `1` para fluxo de usuário (cadastrar/login)
-   - `2` para fluxo de administrador
-   - `3` para encerrar
-3. Após login, usar o menu para reservar, consultar ou cancelar reservas.
+O código separa interface de terminal, regras de negócio, modelos, persistência e segurança:
 
-## Limitações observadas
+```text
+src/main/java/br/edu/turismo/
+├── cli/          # menus e entrada/saída do terminal
+├── model/        # modelos de usuário e reserva
+├── repository/   # contratos, persistência H2 e importação legada
+├── security/     # hash e verificação de senhas
+├── service/      # regras de negócio
+└── Main.java     # inicialização da aplicação
 
-- Não há framework de build (Maven/Gradle) configurado.
-- Não há suíte de testes automatizados no repositório.
-- Persistência local em arquivos texto, sem banco de dados.
-- Senha de administrador fixa no código (`Administrador.java`).
+src/test/java/br/edu/turismo/
+├── repository/   # testes de persistência
+├── security/     # testes de proteção de senha
+└── service/      # testes das regras de negócio
+```
 
-## Licença
+**Tecnologias:** Java 17, Maven, H2, JDBC e JUnit 5.
 
-Este projeto está distribuído sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE) para ver o texto completo da licença.
+## 🚀 Como executar
 
-A licença MIT permite uso, cópia, modificação, distribuição e sublicenciamento do projeto, desde que o aviso de copyright e o texto da licença sejam mantidos.
+Requisitos: JDK 17 ou superior e Maven 3.9 ou superior.
 
-## Status do projeto
+Na raiz do projeto:
 
-Projeto funcional em modo console, com estrutura simplificada para fins acadêmicos/educacionais e com melhorias de organização/documentação aplicadas nesta revisão.
+```bash
+mvn clean package
+java -jar target/gerenciador-turismo-1.0.0.jar
+```
+
+Para armazenar o banco em outro diretório, informe-o como argumento:
+
+```bash
+java -jar target/gerenciador-turismo-1.0.0.jar ./dados
+```
+
+## 🧪 Testes
+
+```bash
+mvn test
+```
+
+Os testes cobrem autenticação e hash de senhas, regras de reserva, persistência no H2 e compatibilidade com cadastros legados.
